@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: mcp-postgres
+    environment:
+      POSTGRES_USER: mcp
+      POSTGRES_PASSWORD: mcp_dev
+      POSTGRES_DB: ai_office_mcp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mcp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: mcp-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../../packages/office-mcp-py
+      dockerfile: ../../infra/docker/Dockerfile.python
+    container_name: mcp-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://mcp:mcp_dev@postgres:5432/ai_office_mcp
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn office_mcp.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000
+
+  gateway:
+    build:
+      context: ../../packages/office-mcp-gateway
+      dockerfile: ../../infra/docker/Dockerfile.gateway
+    container_name: mcp-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_URL: redis://redis:6379
+      GATEWAY_PORT: "8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: npx tsx src/index.ts
+
+volumes:
+  pgdata:
+  redisdata:

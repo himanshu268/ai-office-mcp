@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/agent-lifecycle.json",
+  "title": "Agent Lifecycle Events",
+  "description": "Payloads for agent_online, agent_offline, agent_busy, agent_idle.",
+  "definitions": {
+    "agent_online": {
+      "type": "object",
+      "required": ["agent_id", "name"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": ["string", "null"] },
+        "department": { "type": ["string", "null"] },
+        "avatar": { "type": ["string", "null"] },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_offline": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "reason": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "agent_busy": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "task_id": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "agent_idle": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "previous_task_id": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

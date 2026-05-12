@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/system.json",
+  "title": "System Events",
+  "description": "Payloads for approval_requested, approval_resolved, instruction_injected, backpressure_drop, adapter_error.",
+  "definitions": {
+    "approval_requested": {
+      "type": "object",
+      "required": ["agent_id", "action"],
+      "properties": {
+        "approval_id": { "type": ["string", "null"], "default": null },
+        "agent_id": { "type": "string" },
+        "task_id": { "type": ["string", "null"], "default": null },
+        "action": { "type": "string" },
+        "context": { "type": ["object", "string", "null"], "default": null },
+        "options": { "type": "array", "items": { "type": "string" }, "default": [] }
+      },
+      "additionalProperties": false
+    },
+    "approval_resolved": {
+      "type": "object",
+      "required": ["decision"],
+      "properties": {
+        "approval_id": { "type": ["string", "null"], "default": null },
+        "task_id": { "type": ["string", "null"], "default": null },
+        "decision": { "type": "string", "enum": ["approved", "rejected", "modified"] },
+        "modified_action": { "type": ["string", "null"], "default": null },
+        "resolved_by": { "type": "string", "default": "human" }
+      },
+      "additionalProperties": false
+    },
+    "instruction_injected": {
+      "type": "object",
+      "required": ["agent_id", "message"],
+      "properties": {
+        "instruction_id": { "type": ["string", "null"], "default": null },
+        "agent_id": { "type": "string" },
+        "message": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "normal", "high"], "default": "normal" },
+        "injected_by": { "type": "string", "default": "human" },
+        "metadata": { "type": "object", "default": {} }
+      },
+      "additionalProperties": false
+    },
+    "backpressure_drop": {
+      "type": "object",
+      "required": ["count"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "event_types_dropped": { "type": "array", "items": { "type": "string" } },
+        "duration_ms": { "type": ["integer", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "adapter_error": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": { "type": "string" },
+        "error_type": { "type": ["string", "null"], "default": null },
+        "original_payload": { "type": "object", "default": {} },
+        "adapter": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

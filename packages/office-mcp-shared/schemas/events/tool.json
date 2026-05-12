@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/tool.json",
+  "title": "Tool Events",
+  "description": "Payloads for tool_called, tool_completed, tool_failed.",
+  "definitions": {
+    "tool_called": {
+      "type": "object",
+      "required": ["agent_id", "tool_name"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "tool_input": { "type": "object", "default": {} },
+        "invocation_id": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "tool_completed": {
+      "type": "object",
+      "required": ["agent_id", "tool_name"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "output": {},
+        "duration_ms": { "type": ["integer", "null"], "default": null },
+        "invocation_id": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "tool_failed": {
+      "type": "object",
+      "required": ["agent_id", "tool_name", "error"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "error": { "type": "string" },
+        "duration_ms": { "type": ["integer", "null"], "default": null },
+        "invocation_id": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

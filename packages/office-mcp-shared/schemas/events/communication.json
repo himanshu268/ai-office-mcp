@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/communication.json",
+  "title": "Communication Events",
+  "description": "Payloads for message_sent, delegation_requested, delegation_accepted.",
+  "definitions": {
+    "message_sent": {
+      "type": "object",
+      "required": ["from_agent", "content"],
+      "properties": {
+        "from_agent": { "type": "string" },
+        "to_agent": { "type": ["string", "null"], "default": null },
+        "content": { "type": "string" },
+        "message_type": { "type": "string", "enum": ["text", "system", "tool_result"], "default": "text" }
+      },
+      "additionalProperties": false
+    },
+    "delegation_requested": {
+      "type": "object",
+      "required": ["from_agent", "to_agent"],
+      "properties": {
+        "from_agent": { "type": "string" },
+        "to_agent": { "type": "string" },
+        "task_id": { "type": ["string", "null"], "default": null },
+        "reason": { "type": ["string", "null"], "default": null },
+        "context": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "delegation_accepted": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "task_id": { "type": ["string", "null"], "default": null },
+        "from_agent": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

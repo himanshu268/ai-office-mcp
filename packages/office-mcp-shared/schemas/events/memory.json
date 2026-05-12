@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/memory.json",
+  "title": "Memory Events",
+  "description": "Payloads for memory_read and memory_write.",
+  "definitions": {
+    "memory_read": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "query": { "type": ["string", "null"], "default": null },
+        "source": { "type": "string", "default": "knowledge_base" },
+        "result_count": { "type": ["integer", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "memory_write": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string" },
+        "content": { "type": ["string", "null"], "default": null },
+        "target": { "type": "string", "default": "knowledge_base" },
+        "content_type": { "type": "string", "enum": ["text", "embedding", "structured"], "default": "text" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+apiVersion: v2
+name: ai-office-mcp
+description: Multi-agent coordination platform — observability for AI agents
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - ai
+  - agents
+  - observability
+  - crewai
+  - langgraph
+  - autogen
+maintainers:
+  - name: AI Office MCP
+home: https://github.com/ai-office-mcp/ai-office-mcp
+sources:
+  - https://github.com/ai-office-mcp/ai-office-mcp

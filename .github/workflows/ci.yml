@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mcp
+          POSTGRES_PASSWORD: mcp_dev
+          POSTGRES_DB: ai_office_mcp
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Install dependencies
+        run: cd packages/office-mcp-py && uv sync --all-extras
+
+      - name: Lint
+        run: cd packages/office-mcp-py && uv run ruff check . && uv run ruff format --check .
+
+      - name: Type check
+        run: cd packages/office-mcp-py && uv run mypy office_mcp/
+
+      - name: Contract tests (schema validation)
+        run: cd packages/office-mcp-py && uv run pytest tests/test_schema_validation.py -v
+
+      - name: Unit tests
+        run: cd packages/office-mcp-py && uv run pytest tests/ -v --cov=office_mcp
+        env:
+          DATABASE_URL: postgresql://mcp:mcp_dev@localhost:5432/ai_office_mcp
+          REDIS_URL: redis://localhost:6379
+
+      - name: E2E integration tests (all 4 adapters)
+        run: cd tests/integration && python -m pytest -v
+        env:
+          DATABASE_URL: postgresql://mcp:mcp_dev@localhost:5432/ai_office_mcp
+          REDIS_URL: redis://localhost:6379
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: packages/office-mcp-frontend/package-lock.json
+      - name: Install
+        run: cd packages/office-mcp-frontend && npm ci
+      - name: Typecheck
+        run: cd packages/office-mcp-frontend && npx tsc --noEmit
+      - name: Lint
+        run: cd packages/office-mcp-frontend && npx eslint . --max-warnings=0
+      - name: Build
+        run: cd packages/office-mcp-frontend && npm run build

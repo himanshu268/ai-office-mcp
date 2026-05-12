@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/session.json",
+  "title": "Session Events",
+  "description": "Payloads for session_started, session_paused, session_resumed, session_completed.",
+  "definitions": {
+    "session_started": {
+      "type": "object",
+      "required": ["session_id", "framework"],
+      "properties": {
+        "session_id": { "type": "string", "format": "uuid" },
+        "framework": { "type": "string", "enum": ["crewai", "langgraph", "autogen", "custom"] },
+        "name": { "type": ["string", "null"], "default": null },
+        "config": { "type": "object", "default": {} }
+      },
+      "additionalProperties": false
+    },
+    "session_paused": {
+      "type": "object",
+      "required": ["session_id"],
+      "properties": {
+        "session_id": { "type": "string", "format": "uuid" },
+        "reason": { "type": ["string", "null"], "default": null },
+        "paused_by": { "type": "string", "enum": ["human", "system"], "default": "human" }
+      },
+      "additionalProperties": false
+    },
+    "session_resumed": {
+      "type": "object",
+      "required": ["session_id"],
+      "properties": {
+        "session_id": { "type": "string", "format": "uuid" },
+        "resumed_by": { "type": "string", "enum": ["human", "system"], "default": "human" }
+      },
+      "additionalProperties": false
+    },
+    "session_completed": {
+      "type": "object",
+      "required": ["session_id"],
+      "properties": {
+        "session_id": { "type": "string", "format": "uuid" },
+        "summary": { "type": ["string", "null"], "default": null },
+        "total_events": { "type": ["integer", "null"], "default": null },
+        "duration_ms": { "type": ["integer", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/event-envelope.json",
+  "title": "MCP Event Envelope",
+  "description": "Base envelope wrapping every MCP event regardless of type.",
+  "type": "object",
+  "required": ["event_id", "session_id", "event_type", "timestamp", "payload"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Globally unique event identifier."
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Session this event belongs to."
+    },
+    "agent_id": {
+      "type": ["string", "null"],
+      "description": "Agent that produced this event, null for session-level events."
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Discriminator for payload schema."
+    },
+    "sequence_number": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic per (session_id, agent_id). Assigned by engine."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with ms precision."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-type-specific data."
+    },
+    "metadata": {
+      "type": "object",
+      "default": {},
+      "description": "Optional additional context (framework, adapter version, etc.)."
+    }
+  },
+  "additionalProperties": false
+}

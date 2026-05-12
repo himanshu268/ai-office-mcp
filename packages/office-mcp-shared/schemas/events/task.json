@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-office-mcp.dev/schemas/events/task.json",
+  "title": "Task Events",
+  "description": "Payloads for task_created, task_started, task_completed, task_failed.",
+  "definitions": {
+    "task_created": {
+      "type": "object",
+      "required": ["task_id", "title"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"], "default": null },
+        "assigned_to": { "type": ["string", "null"], "default": null },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"], "default": "medium" },
+        "source": { "type": "string", "enum": ["agent", "human"], "default": "agent" }
+      },
+      "additionalProperties": false
+    },
+    "task_started": {
+      "type": "object",
+      "required": ["task_id", "agent_id"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "title": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "task_completed": {
+      "type": "object",
+      "required": ["task_id", "agent_id"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "result": { "type": ["string", "null"], "default": null },
+        "duration_ms": { "type": ["integer", "null"], "default": null }
+      },
+      "additionalProperties": false
+    },
+    "task_failed": {
+      "type": "object",
+      "required": ["task_id", "agent_id", "error"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "error": { "type": "string" },
+        "error_type": { "type": ["string", "null"], "default": null },
+        "traceback": { "type": ["string", "null"], "default": null }
+      },
+      "additionalProperties": false
+    }
+  }
+}

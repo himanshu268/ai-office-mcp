@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.pyc
+**/.venv
+**/venv
+.git
+.github
+**/dist
+**/build
+**/coverage
+**/*.log
+.DS_Store

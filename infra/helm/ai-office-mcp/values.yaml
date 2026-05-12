@@ -1,0 +1,91 @@
+# Default values — small profile (≤100 agents).
+
+profile: small
+
+image:
+  registry: ghcr.io/ai-office-mcp
+  pullPolicy: IfNotPresent
+  tag: ""  # default to .Chart.appVersion
+
+engine:
+  enabled: true
+  replicas: 1
+  image:
+    repository: engine
+    tag: ""
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { cpu: 1000m, memory: 1Gi }
+  env: {}
+
+gateway:
+  enabled: true
+  replicas: 1
+  image:
+    repository: gateway
+    tag: ""
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+  env: {}
+
+frontend:
+  enabled: true
+  replicas: 1
+  image:
+    repository: frontend
+    tag: ""
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+  env: {}
+
+postgres:
+  # External Postgres — set databaseUrl in the secret instead.
+  enabled: false
+
+redis:
+  # Embedded Redis (small profile).
+  enabled: true
+  image: redis:7-alpine
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits:   { cpu: 200m, memory: 256Mi }
+
+secrets:
+  # Provide DATABASE_URL and (if external) REDIS_URL via this secret.
+  databaseUrl: postgresql://mcp:mcp_dev@postgres:5432/ai_office_mcp
+  redisUrl: redis://ai-office-mcp-redis:6379
+
+ingress:
+  enabled: true
+  className: ""
+  host: mcp.local
+  annotations: {}
+  tls: []
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+serviceAccount:
+  create: true
+  name: ""
+
+podSecurityContext: {}
+securityContext: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
